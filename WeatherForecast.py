@@ -1,39 +1,41 @@
 import requests
 
 def getWeatherInfo():
-   Weather_url = "https://api.open-meteo.com/v1/forecast"
+    url = "https://api.open-meteo.com/v1/forecast?latitude=35.9375&longitude=14.3754&hourly=temperature_2m"
 
-   temper = {
-            "latitude": 35.9167,
-            "longitude": 14.4333,
-            "hourly": "temperature_2m",
-            "forecast_days": 1
+    params = {
+        "hourly": "temperature_2m"
     }
 
-   try:
-    response = requests.get(Weather_url, params=temper)
-    if response.status_code == 200:
-        info = response.json()
+    try:
+        response = requests.get(url)
 
-        temperature = info["hourly"]["temperature_2m"]
-        maxTemperature = max(temperature)
-        mininumTemperature = min(temperature)
-        averageTemperature = [(maxTemperature + mininumTemperature)/2]
-        farenheit = [((temp * 9/5) + 32) for temp in temperature]
+        if response.status_code == 200:
+            data = response.json()
 
-        print("On today's broadcast for Malta's weather report🎤🇲🇹")
-        print(f"The highest temperature: {maxTemperature}°C")
-        print(f"The lowest temperature: {mininumTemperature}°C")
-        print(f"The average temperature: {averageTemperature}°C")
-        print(f"Temperatures in farenheit for the yankees: {farenheit}°F")
-        
-    else:
-        print(response.status_code)
-        return "Error: Could not retrieve information."
-        
-   except Exception as e:
-            return f"Error: {str(e)}"
+            temperature = data["hourly"]["temperature_2m"]
+
+            maxTemperature = max(temperature)
+            minimumTemperature = min(temperature)
+            averageTemperature = sum(temperature) / len(temperature)
+            fahrenheit = [(temp * 9/5) + 32 for temp in temperature]
+            averageFarenheit = sum(fahrenheit)/len(fahrenheit)
+
+
+            print("On today's broadcast for Malta's weather report 🎤🌧️ ")
+            print(f"The highest temperature: {maxTemperature}°C")
+            print(f"The lowest temperature: {minimumTemperature}°C")
+            print(f"The average temperature: {averageTemperature:.2f}°C")
+            print(f"Avergae of the temperatures in Fahrenheit: {averageFarenheit:.2f}°F")
+
+        else:
+            print(response.status_code)
+            return "Error: Could not retrieve information."
+
+    except Exception as e:
+        return f"Error: {str(e)}"
 
 getWeatherInfo()
+
 
 
